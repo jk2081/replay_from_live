@@ -26,6 +26,8 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from .config import SANITIZER_DOCTYPE_STRIP
+
 # Top-level fields stripped from every doc dict before insert.
 _TOPLEVEL_STRIP = frozenset(
 	{
@@ -69,25 +71,14 @@ _CHILD_STRIP = frozenset(
 	}
 )
 
-# Per-doctype extra fields to drop before insert.
-_DOCTYPE_EXTRA_STRIP: dict[str, frozenset[str]] = {
-	# PLS: clone's on_submit overwrites stock_entry_no via db_set after creating
-	# a fresh local SE; stripping it avoids a transient incorrect value.
-	"Production Log Sheet": frozenset({"stock_entry_no"}),
-	# Same idea for the other hexplastics doctypes whose on_submit creates SEs.
-	"Box Production": frozenset({"stock_entry_id", "box_stock_entry_id"}),
-	"Box Dispatch": frozenset({"stock_entry_id"}),
-	"Recycle Machine Daily Production": frozenset({"stock_entry_no"}),
-}
-
-
 def sanitize(live_doc: dict[str, Any]) -> dict[str, Any]:
 	doc = deepcopy(live_doc)
 	doctype = doc.get("doctype", "")
 
 	for k in _TOPLEVEL_STRIP:
 		doc.pop(k, None)
-	for k in _DOCTYPE_EXTRA_STRIP.get(doctype, frozenset()):
+	# Per-doctype extras come from config.SANITIZER_DOCTYPE_STRIP.
+	for k in SANITIZER_DOCTYPE_STRIP.get(doctype, frozenset()):
 		doc.pop(k, None)
 
 	for value in doc.values():

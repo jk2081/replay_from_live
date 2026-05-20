@@ -232,6 +232,14 @@ def _clear_replay_flags() -> None:
 	frappe.flags.dont_execute_stock_reposts = False
 
 
+def _is_hook_created_se(doctype: str, name: str, hook_created: set[str]) -> bool:
+	"""True if this is a Stock Entry that a hexplastics parent will recreate locally."""
+	return doctype == "Stock Entry" and name in hook_created
+
+
+_HOOK_CREATED_SKIP_REASON = "hook-created by hexplastics parent (PLS/Box/Recycle)"
+
+
 def _replay_one_doctype(
 	*,
 	live: LiveClient,
@@ -249,13 +257,8 @@ def _replay_one_doctype(
 
 	# 2. New docs (non-amendments)
 	for name in discovery.list_new(live, doctype, day_start, day_end, submittable=is_submittable):
-		if doctype == "Stock Entry" and name in hook_created_se_names:
-			handlers.log_skipped(
-				run_log,
-				doctype,
-				name,
-				"hook-created by hexplastics parent (PLS/Box/Recycle)",
-			)
+		if _is_hook_created_se(doctype, name, hook_created_se_names):
+			handlers.log_skipped(run_log, doctype, name, _HOOK_CREATED_SKIP_REASON)
 			continue
 		handlers.sync_doc(live, doctype, name, run_log)
 
@@ -263,8 +266,7 @@ def _replay_one_doctype(
 	if is_submittable:
 		for amended in discovery.list_amended(live, doctype, day_start, day_end):
 			name = amended["name"]
-			# Same SE exclusion: an amended SE created by a hook should also be skipped.
-			if doctype == "Stock Entry" and name in hook_created_se_names:
-				handlers.log_skipped(run_log, doctype, name, "hook-created amendment")
+			if _is_hook_created_se(doctype, name, hook_created_se_names):
+				handlers.log_skipped(run_log, doctype, name, _HOOK_CREATED_SKIP_REASON)
 				continue
 			handlers.sync_doc(live, doctype, name, run_log)
