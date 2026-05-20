@@ -20,6 +20,8 @@
   "skipped",
   "exists_count",
   "failed",
+  "doctype_summary_section",
+  "doctype_summary",
   "docs_section",
   "docs",
   "amended_from",
@@ -122,6 +124,17 @@
    "in_list_view": 1,
    "label": "Failed",
    "read_only": 1
+  },
+  {
+   "fieldname": "doctype_summary_section",
+   "fieldtype": "Section Break",
+   "label": "Doctype Summary"
+  },
+  {
+   "fieldname": "doctype_summary",
+   "fieldtype": "Table",
+   "label": "Doctype Summary",
+   "options": "Replay Run Doctype Summary"
   },
   {
    "fieldname": "docs_section",

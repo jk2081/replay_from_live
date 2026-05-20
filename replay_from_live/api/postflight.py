@@ -128,12 +128,53 @@ def _compare_party_outstanding(
 	return []
 
 
+def _build_doctype_summary(run_doc) -> None:
+	"""Aggregate the flat `docs` child rows into a per-doctype rollup.
+
+	Idempotent: clears `doctype_summary` first so calling twice on the same
+	run_doc doesn't double-count.
+	"""
+	by_dt: dict[str, dict[str, int]] = {}
+	for row in run_doc.docs:
+		dt = row.ref_doctype
+		bucket = by_dt.setdefault(
+			dt,
+			{
+				"inserted": 0,
+				"cancelled": 0,
+				"amended": 0,
+				"skipped": 0,
+				"exists_count": 0,
+				"failed": 0,
+			},
+		)
+		if row.status == "ok":
+			key = {
+				"insert": "inserted",
+				"cancel": "cancelled",
+				"amend": "amended",
+			}.get(row.action)
+			if key:
+				bucket[key] += 1
+		elif row.status == "exists":
+			bucket["exists_count"] += 1
+		elif row.status == "skipped":
+			bucket["skipped"] += 1
+		elif row.status == "failed":
+			bucket["failed"] += 1
+
+	run_doc.set("doctype_summary", [])
+	for dt in sorted(by_dt):
+		run_doc.append("doctype_summary", {"ref_doctype": dt, **by_dt[dt]})
+
+
 def finalize(run_doc, replay_date: str, balance_warnings: list[str]) -> None:
 	"""Persist the run doc as submitted, advance the watermark, release the lock."""
 	from frappe.utils import now
 
 	run_doc.ended_at = now()
 	run_doc.postflight_ok = 1
+	_build_doctype_summary(run_doc)
 	run_doc.save(ignore_permissions=True)
 	if run_doc.docstatus == 0:
 		run_doc.submit()
