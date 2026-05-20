@@ -20,48 +20,24 @@ import time
 import frappe
 from frappe.utils import cint
 
+from .config import POST_SUBMIT_RESTORE
 from .live_client import LiveClient
 from .sanitizer import sanitize
 
-# India Compliance custom fields that the validate / status hook may overwrite
-# at insert time — restore after submit so live's IRN, e-Waybill etc. are kept.
-_INDIA_COMPLIANCE_FIELDS = (
-	"irn",
-	"einvoice_status",
-	"ewaybill",
-	"e_waybill_status",
-	"gst_transporter_id",
-	"vehicle_no",
-	"distance",
-	"vehicle_type",
-	"transport_type",
-	"transporter_name",
-)
-
-# Hexplastics Sales Invoice on_submit overwrites custom_submission_time via
-# db_set with the clone's clock time — patch it back.
-_HEXPLASTICS_SI_RESTORE = ("custom_submission_time",)
-
-_INDIA_COMPLIANCE_DOCTYPES = frozenset(
-	{"Sales Invoice", "Purchase Invoice", "Delivery Note", "Stock Entry"}
-)
-
 
 def _post_submit_restore(doctype: str, doc, live_dict: dict) -> None:
-	fields_to_restore: dict = {}
+	"""db_set fields whose live value was overwritten by the clone's submit hook.
 
-	if doctype in _INDIA_COMPLIANCE_DOCTYPES:
-		for f in _INDIA_COMPLIANCE_FIELDS:
-			val = live_dict.get(f)
-			if val not in (None, "") and hasattr(doc, f):
-				fields_to_restore[f] = val
-
-	if doctype == "Sales Invoice":
-		for f in _HEXPLASTICS_SI_RESTORE:
-			val = live_dict.get(f)
-			if val not in (None, ""):
-				fields_to_restore[f] = val
-
+	The per-doctype field list lives in `config.POST_SUBMIT_RESTORE`.
+	"""
+	fields = POST_SUBMIT_RESTORE.get(doctype)
+	if not fields:
+		return
+	fields_to_restore = {
+		f: live_dict[f]
+		for f in fields
+		if live_dict.get(f) not in (None, "") and hasattr(doc, f)
+	}
 	if fields_to_restore:
 		doc.db_set(fields_to_restore, update_modified=False)
 
