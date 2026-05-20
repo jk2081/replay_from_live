@@ -109,18 +109,39 @@ def run_for_yesterday() -> str:
 
 
 def replay_one(doctype: str, name: str, date: str | None = None) -> str:
-	"""Retry a single failed doc — useful after fixing a dependency."""
-	date = date or get_date_str(today())
-	run_log = _create_run_log(date)
-	live = LiveClient()
-	_set_replay_flags()
+	"""Retry a single failed doc — useful after fixing a dependency.
+
+	Acquires `Replay Settings.lock` the same way `run_for_date()` does, so a
+	`replay-one` can't interleave with a full `replay-yesterday` run sharing
+	the same `frappe.flags.in_import` globals.
+	"""
+	settings = frappe.get_doc("Replay Settings")
+	if not settings.acquire_lock():
+		frappe.throw(
+			"Replay Settings.lock is already held — another replay run is in "
+			"progress. Wait for it to finish, or clear the lock manually if you "
+			"are certain a previous run crashed."
+		)
+
 	try:
-		result = handlers.sync_doc(live, doctype, name, run_log)
-		run_log.save(ignore_permissions=True)
-		frappe.db.commit()
-		return result
+		date = date or get_date_str(today())
+		run_log = _create_run_log(date)
+		live = LiveClient()
+		_set_replay_flags()
+		try:
+			result = handlers.sync_doc(live, doctype, name, run_log)
+			run_log.save(ignore_permissions=True)
+			frappe.db.commit()
+			return result
+		finally:
+			_clear_replay_flags()
 	finally:
-		_clear_replay_flags()
+		try:
+			settings.reload()
+			if settings.lock:
+				settings.release_lock()
+		except Exception:
+			pass
 
 
 # ---------------------------------------------------------------------- helpers
