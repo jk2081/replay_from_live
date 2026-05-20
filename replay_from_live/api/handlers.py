@@ -69,9 +69,14 @@ def _post_submit_restore(doctype: str, doc, live_dict: dict) -> None:
 def sync_doc(live: LiveClient, doctype: str, name: str, run_log) -> str:
 	"""Replay a single doc from live → clone.
 
-	Returns one of: "inserted", "exists", "failed".
-	Idempotency: if the doc already exists on the clone, returns immediately
-	without fetching from live or attempting an insert.
+	Returns one of: "inserted", "exists", "failed", "submit_failed".
+
+	- "failed" means the insert step itself raised (or live.get_doc raised);
+	  the savepoint is rolled back and nothing landed on the clone.
+	- "submit_failed" means insert succeeded but submit raised; the savepoint
+	  is still rolled back (so the clone has nothing), but the audit row
+	  records the distinction so the operator can target a retry.
+	- "exists" short-circuits at the existence guard.
 	"""
 	if frappe.db.exists(doctype, name):
 		run_log.add_doc(doctype, name, "insert", "exists")
@@ -95,17 +100,40 @@ def sync_doc(live: LiveClient, doctype: str, name: str, run_log) -> str:
 		if hasattr(doc, "set_posting_time"):
 			doc.set_posting_time = 1
 		doc.flags.ignore_mandatory = True
-		doc.insert(set_name=name, ignore_permissions=True)
 
+		# --- insert step ----------------------------------------------------
+		try:
+			doc.insert(set_name=name, ignore_permissions=True)
+		except Exception as e:
+			frappe.db.rollback(save_point=savepoint)
+			elapsed_ms = int((time.time() - start) * 1000)
+			run_log.add_doc(
+				doctype, name, "insert", "failed",
+				error=f"insert failed: {e}", elapsed_ms=elapsed_ms,
+			)
+			return "failed"
+
+		# --- submit step (separate so we can distinguish failures) ----------
 		if doc.meta.is_submittable and docstatus == 1:
-			doc.submit()
-			_post_submit_restore(doctype, doc, live_dict)
+			try:
+				doc.submit()
+				_post_submit_restore(doctype, doc, live_dict)
+			except Exception as e:
+				frappe.db.rollback(save_point=savepoint)
+				elapsed_ms = int((time.time() - start) * 1000)
+				run_log.add_doc(
+					doctype, name, "insert", "submit_failed",
+					error=f"submit failed: {e}", elapsed_ms=elapsed_ms,
+				)
+				return "submit_failed"
 
 		elapsed_ms = int((time.time() - start) * 1000)
 		action = "amend" if is_amendment else "insert"
 		run_log.add_doc(doctype, name, action, "ok", elapsed_ms=elapsed_ms)
 		return "inserted"
 	except Exception as e:
+		# Defensive catch-all for anything outside the insert/submit blocks
+		# (e.g., frappe.get_doc() or sanitize-time issues).
 		frappe.db.rollback(save_point=savepoint)
 		elapsed_ms = int((time.time() - start) * 1000)
 		run_log.add_doc(

@@ -118,7 +118,10 @@ def _compare_party_outstanding(
 ) -> list[str]:
 	try:
 		live_val = flt(live.get_value(doctype, "outstanding_amount", name) or 0)
-	except Exception:
+	except Exception as e:
+		frappe.logger("replay").warning(
+			f"spot-check skipped for {doctype} {name}: live.get_value failed: {e}"
+		)
 		return []
 	clone_val = flt(frappe.db.get_value(doctype, name, "outstanding_amount") or 0)
 	if abs(live_val - clone_val) > tolerance:
@@ -146,6 +149,7 @@ def _build_doctype_summary(run_doc) -> None:
 				"skipped": 0,
 				"exists_count": 0,
 				"failed": 0,
+				"submit_failed": 0,
 			},
 		)
 		if row.status == "ok":
@@ -162,6 +166,8 @@ def _build_doctype_summary(run_doc) -> None:
 			bucket["skipped"] += 1
 		elif row.status == "failed":
 			bucket["failed"] += 1
+		elif row.status == "submit_failed":
+			bucket["submit_failed"] += 1
 
 	run_doc.set("doctype_summary", [])
 	for dt in sorted(by_dt):
@@ -187,8 +193,8 @@ def finalize(run_doc, replay_date: str, balance_warnings: list[str]) -> None:
 	logger.info(
 		f"Replay {replay_date} complete — inserted={run_doc.inserted} "
 		f"cancelled={run_doc.cancelled} amended={run_doc.amended} "
-		f"failed={run_doc.failed} exists={run_doc.exists_count} "
-		f"skipped={run_doc.skipped}"
+		f"failed={run_doc.failed} submit_failed={run_doc.submit_failed} "
+		f"exists={run_doc.exists_count} skipped={run_doc.skipped}"
 	)
 	for w in balance_warnings:
 		logger.warning(f"balance check: {w}")

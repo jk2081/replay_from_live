@@ -20,6 +20,7 @@
   "skipped",
   "exists_count",
   "failed",
+  "submit_failed",
   "doctype_summary_section",
   "doctype_summary",
   "docs_section",
@@ -123,6 +124,14 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Failed",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Insert succeeded but submit raised. Distinguishes recoverable submit errors from earlier-stage insert failures.",
+   "fieldname": "submit_failed",
+   "fieldtype": "Int",
+   "label": "Submit Failed",
    "read_only": 1
   },
   {

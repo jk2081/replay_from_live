@@ -36,6 +36,8 @@ class ReplayRun(Document):
 			self.skipped = (self.skipped or 0) + 1
 		elif status == "failed":
 			self.failed = (self.failed or 0) + 1
+		elif status == "submit_failed":
+			self.submit_failed = (self.submit_failed or 0) + 1
 
 	def flush(self) -> None:
 		"""Persist incremental progress so a crash leaves an audit trail."""
