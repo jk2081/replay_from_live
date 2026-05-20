@@ -11,7 +11,8 @@
   "amended",
   "skipped",
   "exists_count",
-  "failed"
+  "failed",
+  "submit_failed"
  ],
  "fields": [
   {
@@ -57,11 +58,18 @@
    "label": "Existed"
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "failed",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Failed"
+  },
+  {
+   "columns": 1,
+   "fieldname": "submit_failed",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Submit Failed"
   }
  ],
  "index_web_pages_for_search": 1,

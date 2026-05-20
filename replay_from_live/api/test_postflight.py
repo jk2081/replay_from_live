@@ -91,6 +91,7 @@ class BuildDoctypeSummaryTests(unittest.TestCase):
 				"skipped": 0,
 				"exists_count": 0,
 				"failed": 0,
+				"submit_failed": 0,
 			},
 		)
 
@@ -100,6 +101,7 @@ class BuildDoctypeSummaryTests(unittest.TestCase):
 			StubRow("Sales Invoice", "insert", "ok"),
 			StubRow("Sales Invoice", "cancel", "ok"),
 			StubRow("Sales Invoice", "insert", "failed"),
+			StubRow("Sales Invoice", "insert", "submit_failed"),
 			StubRow("Sales Invoice", "insert", "exists"),
 			StubRow("Stock Entry", "insert", "skipped"),
 			StubRow("Stock Entry", "amend", "ok"),
@@ -117,14 +119,34 @@ class BuildDoctypeSummaryTests(unittest.TestCase):
 		self.assertEqual(by_dt["Sales Invoice"]["inserted"], 2)
 		self.assertEqual(by_dt["Sales Invoice"]["cancelled"], 1)
 		self.assertEqual(by_dt["Sales Invoice"]["failed"], 1)
+		self.assertEqual(by_dt["Sales Invoice"]["submit_failed"], 1)
 		self.assertEqual(by_dt["Sales Invoice"]["exists_count"], 1)
 		self.assertEqual(by_dt["Sales Invoice"]["amended"], 0)
 
 		self.assertEqual(by_dt["Stock Entry"]["skipped"], 1)
 		self.assertEqual(by_dt["Stock Entry"]["amended"], 1)
 		self.assertEqual(by_dt["Stock Entry"]["inserted"], 0)
+		self.assertEqual(by_dt["Stock Entry"]["submit_failed"], 0)
 
 		self.assertEqual(by_dt["Payment Entry"]["inserted"], 1)
+		self.assertEqual(by_dt["Payment Entry"]["submit_failed"], 0)
+
+	def test_submit_failed_status_bucketed_correctly(self):
+		"""New status from issue #7: insert succeeded but submit raised."""
+		rows = [
+			StubRow("Sales Invoice", "insert", "submit_failed"),
+			StubRow("Sales Invoice", "insert", "submit_failed"),
+			StubRow("Sales Invoice", "insert", "ok"),
+			StubRow("Sales Invoice", "insert", "failed"),
+		]
+		summary = _summary_for(rows)
+		self.assertEqual(len(summary), 1)
+		bucket = summary[0]
+		self.assertEqual(bucket["submit_failed"], 2)
+		self.assertEqual(bucket["failed"], 1)
+		self.assertEqual(bucket["inserted"], 1)
+		# Cleanly separate buckets — submit_failed is NOT lumped with failed.
+		self.assertNotEqual(bucket["submit_failed"], bucket["failed"])
 
 	def test_per_doctype_counts_sum_to_global(self):
 		rows = [

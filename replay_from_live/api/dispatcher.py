@@ -100,8 +100,10 @@ def run_for_date(date: str) -> str:
 			settings.reload()
 			if settings.lock:
 				settings.release_lock()
-		except Exception:
-			pass
+		except Exception as e:
+			frappe.logger("replay").warning(
+				f"run_for_date lock release failed (lock may still be held): {e}"
+			)
 
 
 def run_for_yesterday() -> str:
@@ -207,8 +209,10 @@ def _run_locked(date: str, settings) -> str:
 		try:
 			run_log.save(ignore_permissions=True)
 			frappe.db.commit()
-		except Exception:
-			pass
+		except Exception as e:
+			frappe.logger("replay").warning(
+				f"_run_locked secondary audit save failed; audit trail may be partial: {e}"
+			)
 		_clear_replay_flags()
 		raise
 
