@@ -1,0 +1,79 @@
+{
+ "actions": [],
+ "creation": "2026-05-20 00:00:00",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "ref_doctype",
+  "inserted",
+  "cancelled",
+  "amended",
+  "skipped",
+  "exists_count",
+  "failed"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "ref_doctype",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "DocType"
+  },
+  {
+   "columns": 1,
+   "fieldname": "inserted",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Inserted"
+  },
+  {
+   "columns": 1,
+   "fieldname": "cancelled",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Cancelled"
+  },
+  {
+   "columns": 1,
+   "fieldname": "amended",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Amended"
+  },
+  {
+   "columns": 1,
+   "fieldname": "skipped",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Skipped"
+  },
+  {
+   "columns": 1,
+   "fieldname": "exists_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Existed"
+  },
+  {
+   "columns": 2,
+   "fieldname": "failed",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Failed"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-05-20 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Replay From Live",
+ "name": "Replay Run Doctype Summary",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
