@@ -1,0 +1,108 @@
+{
+ "actions": [],
+ "creation": "2026-05-20 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "connection_section",
+  "live_url",
+  "api_key",
+  "column_break_creds",
+  "api_secret",
+  "state_section",
+  "enabled",
+  "last_synced_date",
+  "column_break_state",
+  "lock",
+  "lock_acquired_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection_section",
+   "fieldtype": "Section Break",
+   "label": "Live Site Connection"
+  },
+  {
+   "description": "Base URL of the live ERPNext site, e.g. https://live.hexplastics.com (no trailing slash).",
+   "fieldname": "live_url",
+   "fieldtype": "Data",
+   "label": "Live URL",
+   "reqd": 1
+  },
+  {
+   "description": "API key from a live user with read access to all in-scope doctypes.",
+   "fieldname": "api_key",
+   "fieldtype": "Data",
+   "label": "API Key",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_creds",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "api_secret",
+   "fieldtype": "Password",
+   "label": "API Secret",
+   "reqd": 1
+  },
+  {
+   "fieldname": "state_section",
+   "fieldtype": "Section Break",
+   "label": "State"
+  },
+  {
+   "default": "0",
+   "description": "Master enable for replay runs. Pre-flight refuses to run if 0.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "description": "Last successfully replayed date. Auto-advanced by postflight.",
+   "fieldname": "last_synced_date",
+   "fieldtype": "Date",
+   "label": "Last Synced Date"
+  },
+  {
+   "fieldname": "column_break_state",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Set to 1 while a replay run is in progress. Prevents concurrent runs. Cleared by postflight or by manual reset if a run crashed.",
+   "fieldname": "lock",
+   "fieldtype": "Check",
+   "label": "Lock",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lock_acquired_at",
+   "fieldtype": "Datetime",
+   "label": "Lock Acquired At",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-05-20 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Replay From Live",
+ "name": "Replay Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

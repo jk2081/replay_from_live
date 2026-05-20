@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "autoname": "format:RR-{replay_date}-{####}",
+ "creation": "2026-05-20 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "summary_section",
+  "replay_date",
+  "started_at",
+  "ended_at",
+  "column_break_summary",
+  "preflight_ok",
+  "postflight_ok",
+  "counters_section",
+  "inserted",
+  "cancelled",
+  "amended",
+  "column_break_counters",
+  "skipped",
+  "exists_count",
+  "failed",
+  "docs_section",
+  "docs",
+  "amended_from",
+  "naming_series"
+ ],
+ "fields": [
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "replay_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Replay Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "started_at",
+   "fieldtype": "Datetime",
+   "label": "Started At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ended_at",
+   "fieldtype": "Datetime",
+   "label": "Ended At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_summary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "preflight_ok",
+   "fieldtype": "Check",
+   "label": "Pre-flight OK",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "postflight_ok",
+   "fieldtype": "Check",
+   "label": "Post-flight OK",
+   "read_only": 1
+  },
+  {
+   "fieldname": "counters_section",
+   "fieldtype": "Section Break",
+   "label": "Counters"
+  },
+  {
+   "default": "0",
+   "fieldname": "inserted",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Inserted",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "cancelled",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Cancelled",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "amended",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Amended",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_counters",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "skipped",
+   "fieldtype": "Int",
+   "label": "Skipped",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "exists_count",
+   "fieldtype": "Int",
+   "label": "Existed",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "failed",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Failed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "docs_section",
+   "fieldtype": "Section Break",
+   "label": "Docs"
+  },
+  {
+   "fieldname": "docs",
+   "fieldtype": "Table",
+   "label": "Docs",
+   "options": "Replay Run Doc"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Replay Run",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "default": "RR-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Naming Series",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-05-20 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Replay From Live",
+ "name": "Replay Run",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "replay_date"
+}

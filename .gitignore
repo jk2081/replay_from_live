@@ -1,0 +1,12 @@
+.DS_Store
+*.pyc
+*.pyo
+*.swp
+*.egg-info
+__pycache__/
+tags
+.vscode/
+.idea/
+.venv/
+build/
+dist/
